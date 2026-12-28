@@ -57,12 +57,9 @@
 ### 环境要求
 
 - JDK 17+、Maven 3.8+、Node.js 18+
-- 本仓库聚合 POM 继承 `io.github.hakigithub:gpm-parent:1.0.0-SNAPSHOT`，首次构建前先安装平台父 POM 与 SDK 到本地 Maven 仓库：
-
-  ```powershell
-  mvn -f ..\game_platform_manger\backend\pom.xml -N install
-  mvn -f ..\game_platform_manger\backend\sdk\pom.xml install -DskipTests
-  ```
+- 本仓库为独立聚合 POM（不继承 `gpm-parent`）。构建依赖全部从 Maven Central 解析：
+  `io.github.hakigithub:gpm-plugin:1.0.0`（`provided`，传递包含 `gpm-api`）以及 Spring Boot 3.2.5 BOM，
+  无需预先在本地安装平台父 POM 或 SDK。
 
 ### 构建与测试命令
 
@@ -124,7 +121,7 @@ dev 模式下通过 `http://localhost:3105/?instanceId=<实例ID>` 指定实例�
 
 ```text
 plugin-dn/
-├── pom.xml                                # 聚合父 POM（继承 gpm-parent）
+├── pom.xml                                # 独立聚合 POM（无 parent，依赖由 Maven Central 解析）
 ├── plugin-dn-core/                        # PF4J 插件后端
 │   └── src/
 │       ├── main/java/com/gameplatform/plugin/dn/
