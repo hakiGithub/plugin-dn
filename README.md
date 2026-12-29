@@ -2,7 +2,7 @@
 
 > 龙之谷（Dragon Nest）服务器管理插件 —— 直连 MSSQL 存储过程的账号、角色、邮件、点券、封禁与日志管理。
 
-[![Build](https://github.com/hakiGithub/plugin-dn/actions/workflows/build.yml/badge.svg)](https://github.com/hakiGithub/plugin-dn/actions/workflows/build.yml)
+[![Test](https://github.com/hakiGithub/plugin-dn/actions/workflows/build.yml/badge.svg)](https://github.com/hakiGithub/plugin-dn/actions/workflows/build.yml)
 [![Java](https://img.shields.io/badge/Java-17-blue)](https://openjdk.org/projects/jdk/17/)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933)](https://nodejs.org/)
 [![GamePlatform SDK](https://img.shields.io/badge/GamePlatform%20SDK-1.0.0-6f42c1)](https://central.sonatype.com/artifact/io.github.hakigithub/gpm-plugin/1.0.0)
@@ -100,7 +100,10 @@ mvn clean package -DskipTests
 
 ### 持续集成
 
-仓库内置 [`.github/workflows/build.yml`](.github/workflows/build.yml)。push 到 `main`/`master`、Pull Request 或手动触发时，CI 使用 Java 17 + Node 20，直接从 Maven Central 解析 GamePlatform SDK，构建前端、运行单元测试并执行 `mvn -B clean package`，最后把 `plugin-dn-core/target/plugin-dn-core-1.0.0.jar` 作为 Artifact `plugin-dn-jar` 上传（保留 30 天）；推送 `v*` 标签时还会创建 GitHub Release 并附上 JAR。CI 还会额外校验 JAR 内已包含 MSSQL 驱动类与 `META-INF/services/java.sql.Driver`。
+仓库内置两条互不干扰的工作流：
+
+- **单元测试 CI（[`.github/workflows/build.yml`](.github/workflows/build.yml)，工作流名 `test`）**：push 到 `main`/`master`、提交 Pull Request 时自动触发，只从 Maven Central 解析 GamePlatform SDK 并执行 `mvn -B clean test`；**不构建前端、不打包 JAR、不上传任何产物**，推送 `v*` tag 也不会触发。
+- **手动打包 JAR（[`.github/workflows/release.yml`](.github/workflows/release.yml)，工作流名 `release`）**：只在 Actions 页面手动 `Run workflow` 触发，用于功能积累一批后打包看效果。流程包含前端构建、`mvn -B clean package` 与 `plugin.properties`/`ui/index.html`/`Plugin-Id` 校验；JAR 内嵌 MSSQL JDBC 驱动（含驱动类与 `META-INF/services/java.sql.Driver` 校验）；产物只上传到该次 Actions 运行页的 **Artifacts**（名称 `plugin-dn-jar`，保留 30 天）供下载测试，**不会创建或上传到 GitHub Release**。
 
 下载 Artifact 后放入主平台 `game_platform_manger/backend/plugins/`（或用 `scripts/deploy-plugin.sh` 热部署），即可在「插件扩展台」加载。
 
